@@ -1,0 +1,20 @@
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  display: flex; flex-direction: column;
+  background: radial-gradient(ellipse at top, #182032 0%, #0b0e14 70%);
+  color: #d1d4dc; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between; padding: 16px 20px 8px; }
+h1 { margin: 0; font-size: 22px; font-weight: 700; color: #fff; }
+h1 span { font-size: 13px; font-weight: 400; color: #8a93a6; margin-left: 8px; }
+.legend { margin-top: 4px; font-variant-numeric: tabular-nums; color: #8a93a6; min-height: 20px; }
+.legend b { color: #d1d4dc; font-weight: 500; margin-right: 10px; }
+.legend .up { color: #5fd3ff; } .legend .down { color: #ff6a5a; }
+.controls { display: flex; gap: 16px; align-items: center; }
+.controls label { display: flex; gap: 6px; align-items: center; color: #8a93a6; }
+select { background: #1c2333; color: #d1d4dc; border: 1px solid #2a3245; border-radius: 6px; padding: 4px 6px; }
+main { flex: 1; min-height: 300px; margin: 0 12px; }
+footer { display: flex; flex-wrap: wrap; gap: 18px; padding: 10px 20px 14px; font-size: 12px; }
+footer .up { color: #5fd3ff; } footer .down { color: #ff6a5a; } footer .muted { color: #5d6579; }

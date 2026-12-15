@@ -1,0 +1,29 @@
+{
+  "name": "godzilla-vs-zombies",
+  "version": "1.0.0",
+  "description": "Lightweight Charts custom series: kaiju for up bars, zombies for down bars",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/leonidastrading/godzilla-vs-zombies.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/leonidastrading/godzilla-vs-zombies/issues"
+  },
+  "homepage": "https://github.com/leonidastrading/godzilla-vs-zombies#readme",
+  "dependencies": {
+    "lightweight-charts": "^5.4.0"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4"
+  },
+  "private": true,
+  "type": "module"
+}

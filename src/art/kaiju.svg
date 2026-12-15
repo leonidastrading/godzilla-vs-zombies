@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="240" height="600" viewBox="0 0 240 600">
+  <defs>
+    <linearGradient id="skin" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#16261a"/>
+      <stop offset="0.45" stop-color="#2f5a35"/>
+      <stop offset="0.8" stop-color="#3f7a42"/>
+      <stop offset="1" stop-color="#28502c"/>
+    </linearGradient>
+    <linearGradient id="skinDark" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0d1810"/>
+      <stop offset="1" stop-color="#1f3d24"/>
+    </linearGradient>
+    <linearGradient id="belly" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5d7a3c"/>
+      <stop offset="1" stop-color="#9bb05f"/>
+    </linearGradient>
+    <linearGradient id="spine" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#2a3d36"/>
+      <stop offset="0.55" stop-color="#9fd8e6"/>
+      <stop offset="1" stop-color="#eafcff"/>
+    </linearGradient>
+    <radialGradient id="eye" cx="0.45" cy="0.45" r="0.6">
+      <stop offset="0" stop-color="#fffbe0"/>
+      <stop offset="0.35" stop-color="#ffd84a"/>
+      <stop offset="1" stop-color="#e2650f"/>
+    </radialGradient>
+    <radialGradient id="mouthGlow" cx="0.2" cy="0.5" r="0.9">
+      <stop offset="0" stop-color="#e8fbff"/>
+      <stop offset="0.35" stop-color="#5fd3ff"/>
+      <stop offset="1" stop-color="#0a2140"/>
+    </radialGradient>
+    <radialGradient id="sheen" cx="0.75" cy="0.3" r="0.7">
+      <stop offset="0" stop-color="#b8f0a8" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#b8f0a8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="scales" width="12" height="10" patternUnits="userSpaceOnUse">
+      <path d="M0 10 Q6 2 12 10 M-6 5 Q0 -3 6 5 M6 5 Q12 -3 18 5" fill="none" stroke="#071009" stroke-opacity="0.45" stroke-width="1.1"/>
+      <path d="M2 9 Q6 4 10 9" fill="none" stroke="#a8e39a" stroke-opacity="0.18" stroke-width="0.8"/>
+    </pattern>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <symbol id="plate" overflow="visible">
+      <path d="M-18 4 L-16 -10 L-23 -14 L-12 -20 L-15 -33 L-5 -28 L0 -47 L5 -28 L15 -33 L12 -20 L23 -14 L16 -10 L18 4 Z"
+            fill="url(#spine)" stroke="#d9f8ff" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M0 -40 L0 0 M-9 -24 L-3 -6 M9 -24 L3 -6" stroke="#2c5560" stroke-width="1.2" fill="none" stroke-opacity="0.6"/>
+    </symbol>
+    <clipPath id="bodyClip"><use xlink:href="#bodyPath"/></clipPath>
+    <path id="bodyPath" d="M200 60 C185 40 150 28 125 35 C105 40 95 60 95 85 C92 110 85 140 80 170 C72 220 70 280 78 340 C82 380 75 410 60 440 C45 470 25 500 22 530 C20 555 35 575 62 572 C45 565 40 545 50 520 C65 485 90 465 110 455 C155 452 182 422 186 376 C192 312 188 252 175 212 C166 182 158 160 158 142 C165 125 185 118 207 113 L212 104 C195 100 178 96 168 89 L201 76 C209 72 211 66 200 60 Z"/>
+  </defs>
+
+  <!-- dorsal plates (behind body), glowing -->
+  <g filter="url(#glow)">
+    <use xlink:href="#plate" transform="translate(100 62) rotate(-55) scale(0.45)"/>
+    <use xlink:href="#plate" transform="translate(93 100) rotate(-75) scale(0.65)"/>
+    <use xlink:href="#plate" transform="translate(86 140) rotate(-84) scale(0.85)"/>
+    <use xlink:href="#plate" transform="translate(79 185) rotate(-88) scale(1.05)"/>
+    <use xlink:href="#plate" transform="translate(75 232) rotate(-92) scale(1.2)"/>
+    <use xlink:href="#plate" transform="translate(74 282) rotate(-92) scale(1.2)"/>
+    <use xlink:href="#plate" transform="translate(77 330) rotate(-88) scale(1.05)"/>
+    <use xlink:href="#plate" transform="translate(74 380) rotate(-78) scale(0.9)"/>
+    <use xlink:href="#plate" transform="translate(62 425) rotate(-66) scale(0.78)"/>
+    <use xlink:href="#plate" transform="translate(46 462) rotate(-56) scale(0.62)"/>
+    <use xlink:href="#plate" transform="translate(33 496) rotate(-42) scale(0.48)"/>
+    <use xlink:href="#plate" transform="translate(25 528) rotate(-25) scale(0.34)"/>
+  </g>
+
+  <!-- back leg -->
+  <path d="M72 420 C97 410 117 430 117 460 C114 490 102 512 107 540 L116 563 C128 572 126 588 112 589 L74 589 C62 587 66 572 78 566 L80 540 C72 510 60 482 60 456 C60 436 64 426 72 420 Z"
+        fill="url(#skinDark)" stroke="#050a06" stroke-width="2"/>
+  <g fill="#d8d4c0" stroke="#4a463a" stroke-width="0.8"><path d="M110 571 l10 7 l-11 1 Z"/><path d="M112 581 l11 5 l-11 2 Z"/></g>
+
+  <!-- back arm -->
+  <path d="M120 200 C142 196 158 212 162 232 C168 246 176 256 182 268 L191 276 L182 276 L188 287 L177 280 L178 291 L169 281 C162 272 152 258 146 248 C135 238 118 232 115 218 Z"
+        fill="url(#skinDark)" stroke="#050a06" stroke-width="2"/>
+
+  <!-- mouth interior with atomic glow -->
+  <path d="M168 89 L212 104 L212 76 L201 76 Z" fill="url(#mouthGlow)" filter="url(#softGlow)"/>
+
+  <!-- body -->
+  <use xlink:href="#bodyPath" fill="url(#skin)" stroke="#050a06" stroke-width="2.5" stroke-linejoin="round"/>
+  <g clip-path="url(#bodyClip)">
+    <rect width="240" height="600" fill="url(#scales)"/>
+    <!-- belly plates -->
+    <path transform="translate(9 0)" d="M150 150 C160 145 168 135 175 128 L190 125 C182 160 178 200 178 250 C182 320 180 400 160 450 L130 460 C150 420 160 370 158 320 C156 260 152 200 150 150 Z" fill="url(#belly)" opacity="0.95"/>
+    <g transform="translate(9 0)" stroke="#3d4f22" stroke-width="1.6" stroke-opacity="0.75" fill="none">
+      <path d="M152 170 Q166 176 182 168"/><path d="M154 195 Q168 201 182 194"/>
+      <path d="M156 220 Q170 226 182 220"/><path d="M157 245 Q171 251 183 246"/>
+      <path d="M158 270 Q172 276 184 272"/><path d="M158 295 Q172 301 184 298"/>
+      <path d="M158 320 Q172 326 184 324"/><path d="M157 345 Q170 351 182 350"/>
+      <path d="M155 370 Q168 376 180 376"/><path d="M152 395 Q164 401 176 402"/>
+      <path d="M147 420 Q158 426 170 428"/>
+    </g>
+    <rect width="240" height="600" fill="url(#sheen)"/>
+    <!-- rim shading on the back -->
+    <path d="M95 60 C92 110 85 140 80 170 C72 220 70 280 78 340 C82 380 75 410 60 440 C45 470 25 500 22 530" fill="none" stroke="#000" stroke-opacity="0.45" stroke-width="16"/>
+  </g>
+
+  <!-- head details -->
+  <path d="M140 47 C152 42 168 44 178 52" fill="none" stroke="#0a140c" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="163" cy="59" rx="9" ry="6" fill="url(#eye)" filter="url(#softGlow)"/>
+  <ellipse cx="164" cy="59" rx="1.8" ry="5" fill="#1a0800"/>
+  <circle cx="160.5" cy="56.5" r="1.6" fill="#fff"/>
+  <circle cx="196" cy="64" r="1.6" fill="#071009"/>
+  <!-- teeth -->
+  <g fill="#f4f0e0" stroke="#7d7660" stroke-width="0.7">
+    <path d="M199 77 L196 86 L193 78 Z"/><path d="M191 79 L188 88 L185 81 Z"/>
+    <path d="M183 82 L180 90 L177 84 Z"/><path d="M175 85 L173 91 L170 87 Z"/>
+    <path d="M209 104 L205 96 L203 103 Z"/><path d="M200 101 L196 93 L194 100 Z"/>
+    <path d="M191 98 L187 91 L185 97 Z"/><path d="M182 95 L179 89 L177 94 Z"/>
+  </g>
+
+  <!-- front leg -->
+  <path d="M104 380 C150 368 177 398 172 450 C170 480 162 500 164 528 L177 558 C193 568 195 585 181 589 L127 589 C114 587 117 571 129 563 L132 530 C121 505 101 482 99 452 C97 420 95 393 104 380 Z"
+        fill="url(#skin)" stroke="#050a06" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M104 380 C150 368 177 398 172 450 C170 480 162 500 164 528 L177 558 C193 568 195 585 181 589 L127 589 C114 587 117 571 129 563 L132 530 C121 505 101 482 99 452 C97 420 95 393 104 380 Z" fill="url(#scales)"/>
+  <path d="M112 395 C140 386 160 405 160 440" fill="none" stroke="#b8f0a8" stroke-opacity="0.25" stroke-width="4" stroke-linecap="round"/>
+  <g fill="#f2eedf" stroke="#4a463a" stroke-width="0.8"><path d="M186 565 l13 6 l-12 4 Z"/><path d="M189 576 l14 4 l-13 5 Z"/><path d="M184 586 l13 2 l-12 5 Z"/></g>
+
+  <!-- front arm -->
+  <path d="M132 212 C158 206 178 224 182 246 C190 260 199 270 205 285 L216 296 L205 294 L212 306 L200 299 L203 311 L192 299 C185 290 172 276 165 263 C154 251 135 246 129 231 Z"
+        fill="url(#skin)" stroke="#050a06" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M140 218 C160 214 172 228 176 244" fill="none" stroke="#b8f0a8" stroke-opacity="0.3" stroke-width="3" stroke-linecap="round"/>
+</svg>

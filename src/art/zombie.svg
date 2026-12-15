@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="600" viewBox="0 0 240 600">
+  <defs>
+    <linearGradient id="zskin" x1="0" y1="0" x2="1" y2="0.3">
+      <stop offset="0" stop-color="#5d6e4c"/>
+      <stop offset="0.55" stop-color="#93a67c"/>
+      <stop offset="1" stop-color="#6f8059"/>
+    </linearGradient>
+    <linearGradient id="zskinDark" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3b4731"/>
+      <stop offset="1" stop-color="#5a6a48"/>
+    </linearGradient>
+    <linearGradient id="shirt" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3a4658"/>
+      <stop offset="0.5" stop-color="#56677e"/>
+      <stop offset="1" stop-color="#2e3847"/>
+    </linearGradient>
+    <linearGradient id="pants" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3c3024"/>
+      <stop offset="0.6" stop-color="#5e4c38"/>
+      <stop offset="1" stop-color="#43362a"/>
+    </linearGradient>
+    <radialGradient id="zeye" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.4" stop-color="#ffe3e3"/>
+      <stop offset="1" stop-color="#ff2a1a"/>
+    </radialGradient>
+    <radialGradient id="rot" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#5a1010"/>
+      <stop offset="0.6" stop-color="#7a2a2a" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#6b4f6b" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="zglow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="grime">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.1  0 0 0 0 0.08  0 0 0 0 0.05  0 0 0 -1.6 1.1" result="g"/>
+      <feComposite in="g" in2="SourceGraphic" operator="in"/>
+    </filter>
+    <path id="torso" d="M82 152 C100 138 150 138 165 152 C172 200 170 260 168 300 C168 320 166 335 167 348 L157 337 L150 352 L139 339 L130 354 L119 338 L109 352 L99 336 L90 348 C84 300 76 220 82 152 Z"/>
+  </defs>
+
+  <!-- back leg -->
+  <path d="M92 340 L132 340 C128 400 112 450 98 510 L92 540 L84 534 L80 546 L72 538 C78 470 86 400 92 340 Z" fill="url(#pants)" stroke="#120d08" stroke-width="2"/>
+  <path d="M74 538 C72 552 70 562 68 572 L88 572 C88 560 90 550 91 540 Z" fill="url(#zskinDark)" stroke="#120d08" stroke-width="2"/>
+  <path d="M60 572 C58 566 66 564 70 566 L92 568 C104 570 112 576 110 586 L60 586 Z" fill="#2a2420" stroke="#0a0806" stroke-width="2"/>
+
+  <!-- back arm -->
+  <path d="M140 160 C160 150 180 160 190 166 L214 166 C220 166 224 172 222 178 L190 182 C172 184 152 180 140 176 Z" fill="url(#zskinDark)" stroke="#141a10" stroke-width="2"/>
+  <path d="M218 166 C228 165 234 170 233 178 L236 190 L231 190 L229 182 L227 193 L222 193 L222 182 L218 189 L214 187 L216 178 Z" fill="url(#zskinDark)" stroke="#141a10" stroke-width="1.6"/>
+
+  <!-- neck -->
+  <path d="M110 112 L134 118 L132 150 L110 150 Z" fill="url(#zskinDark)" stroke="#141a10" stroke-width="2"/>
+  <path d="M114 128 L130 132 M113 138 L131 141" stroke="#2b3322" stroke-width="1.5"/>
+
+  <!-- torso / shirt -->
+  <use href="#torso" fill="url(#shirt)" stroke="#0e1218" stroke-width="2.5" stroke-linejoin="round"/>
+  <use href="#torso" filter="url(#grime)" opacity="0.6"/>
+  <!-- torn hole with ribs -->
+  <path d="M112 230 L122 214 L136 222 L146 212 L150 236 L144 262 L128 270 L114 258 Z" fill="#6f8059" stroke="#1a140f" stroke-width="2"/>
+  <path d="M112 230 L122 214 L136 222 L146 212 L150 236 L144 262 L128 270 L114 258 Z" fill="url(#rot)"/>
+  <g stroke="#e8e0c8" stroke-width="3.2" stroke-linecap="round" fill="none">
+    <path d="M118 232 Q131 226 146 230"/><path d="M117 243 Q131 237 147 242"/><path d="M118 254 Q131 249 145 253"/>
+  </g>
+  <!-- blood stains -->
+  <path d="M95 175 C100 168 110 172 108 182 C112 192 100 198 96 190 C90 186 92 180 95 175 Z" fill="#5a1410" opacity="0.85"/>
+  <path d="M150 290 C156 284 163 290 160 298 L158 318 L155 300 C150 300 147 294 150 290 Z" fill="#5a1410" opacity="0.8"/>
+  <path d="M100 152 L104 200 M150 152 L146 205" stroke="#1d242e" stroke-width="2" opacity="0.6"/>
+
+  <!-- front leg -->
+  <path d="M124 340 L168 338 C172 380 178 420 186 470 L190 500 L182 494 L178 506 L170 496 L164 504 L158 494 C150 450 136 400 124 340 Z" fill="url(#pants)" stroke="#120d08" stroke-width="2"/>
+  <path d="M120 340 L170 338 L168 352 L122 354 Z" fill="#2b2118"/>
+  <!-- exposed shin -->
+  <path d="M162 498 C166 520 168 545 168 570 L186 570 C184 545 184 520 184 498 Z" fill="url(#zskin)" stroke="#141a10" stroke-width="2"/>
+  <path d="M174 505 C176 525 177 545 177 565" stroke="#e8e0c8" stroke-width="5" stroke-linecap="round"/>
+  <path d="M168 528 C172 524 176 530 172 536 Z" fill="#5a1410"/>
+  <!-- bare foot -->
+  <path d="M164 568 L188 568 C206 570 218 576 218 588 L162 588 C158 580 160 572 164 568 Z" fill="url(#zskin)" stroke="#141a10" stroke-width="2"/>
+  <path d="M200 580 L200 588 M208 581 L208 588 M214 583 L214 588" stroke="#3b4731" stroke-width="1.5"/>
+
+  <!-- head -->
+  <path d="M94 62 C92 26 150 18 162 52 C170 76 164 104 150 118 C140 128 118 128 106 116 C96 102 93 82 94 62 Z" fill="url(#zskin)" stroke="#141a10" stroke-width="2.5"/>
+  <use href="#torso" visibility="hidden"/>
+  <!-- stringy hair -->
+  <g stroke="#1c1a14" stroke-width="2" fill="none" stroke-linecap="round">
+    <path d="M100 44 C92 60 90 80 86 96"/><path d="M106 36 C98 52 96 66 94 82"/><path d="M114 31 C108 46 106 56 104 66"/>
+    <path d="M124 28 C120 36 118 42 118 48"/>
+  </g>
+  <!-- rot patch on skull -->
+  <ellipse cx="132" cy="38" rx="14" ry="8" fill="url(#rot)"/>
+  <!-- stitches -->
+  <path d="M104 84 L120 96" stroke="#2a1e14" stroke-width="1.6"/>
+  <path d="M106 82 l3 5 M110 85 l3 5 M114 88 l3 5 M118 91 l3 5" stroke="#2a1e14" stroke-width="1.2"/>
+  <!-- sunken eye sockets -->
+  <ellipse cx="129" cy="64" rx="10" ry="8" fill="#2a3022"/>
+  <ellipse cx="153" cy="62" rx="8" ry="7.5" fill="#2a3022"/>
+  <circle cx="130" cy="65" r="4.5" fill="url(#zeye)" filter="url(#zglow)"/>
+  <circle cx="154" cy="63" r="3.6" fill="url(#zeye)" filter="url(#zglow)"/>
+  <path d="M118 54 L140 58 M146 54 L162 56" stroke="#1f2618" stroke-width="3" stroke-linecap="round"/>
+  <!-- nose -->
+  <path d="M146 72 L150 86 L143 86 Z" fill="#3b4731"/>
+  <!-- slack jaw -->
+  <path d="M128 98 C136 94 152 94 158 98 C158 108 152 116 142 116 C134 116 128 108 128 98 Z" fill="#1a0806" stroke="#141a10" stroke-width="1.5"/>
+  <g fill="#d8cfa8" stroke="#5e5638" stroke-width="0.6">
+    <path d="M134 97 l2 6 l3 -6 Z"/><path d="M146 96 l2 5 l2 -5 Z"/><path d="M140 115 l2 -5 l2 5 Z"/>
+  </g>
+  <path d="M150 116 C151 122 150 128 148 132" stroke="#6a1810" stroke-width="2" fill="none"/>
+
+  <!-- front arm (sleeve + forearm + hand) -->
+  <path d="M128 158 C150 150 170 160 182 172 L184 196 L176 190 L171 201 L163 192 C150 196 134 190 126 180 Z" fill="url(#shirt)" stroke="#0e1218" stroke-width="2"/>
+  <path d="M178 177 C196 179 214 182 222 186 L224 202 C210 200 192 198 178 196 Z" fill="url(#zskin)" stroke="#141a10" stroke-width="2"/>
+  <path d="M190 184 l6 4 M200 186 l5 3" stroke="#5a1410" stroke-width="1.6"/>
+  <path d="M220 184 C232 184 238 190 236 198 L238 216 L233 216 L231 205 L229 218 L224 218 L224 205 L220 214 L215 212 L218 201 Z" fill="url(#zskin)" stroke="#141a10" stroke-width="1.8"/>
+</svg>

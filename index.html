@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Godzilla vs Zombies: QQQ</title>
+  <link rel="stylesheet" href="/src/demo/style.css" />
+</head>
+<body>
+  <header>
+    <div class="title">
+      <h1>QQQ <span>Invesco QQQ Trust · Daily</span></h1>
+      <div id="legend" class="legend"></div>
+    </div>
+    <div class="controls">
+      <label>Span
+        <select id="span"><option value="range">High → Low</option><option value="body">Open → Close</option></select>
+      </label>
+      <label>Fit
+        <select id="fit"><option value="stretch">Stretch</option><option value="contain">Keep proportions</option></select>
+      </label>
+      <label><input type="checkbox" id="glow" checked /> Glow</label>
+    </div>
+  </header>
+  <main id="chart"></main>
+  <footer>
+    <span class="up">▲ Kaiju = up day</span>
+    <span class="down">▼ Zombie = down day</span>
+    <span class="muted">Scroll to zoom in on the monsters · Data: Yahoo Finance snapshot</span>
+  </footer>
+  <script type="module" src="/src/demo/main.ts"></script>
+</body>
+</html>
