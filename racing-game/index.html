@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Racing Game - SPY</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0d1117; color: #e6edf3; font: 14px/1.4 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  #app { max-width: 1100px; margin: 0 auto; padding: 12px; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; }
+  h1 { font-size: 20px; margin: 0; }
+  .badge { background: #3d2f00; color: #ffcc33; border: 1px solid #6b5200; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 600; }
+  .spacer { flex: 1; }
+  .seg { display: flex; align-items: center; gap: 4px; }
+  button { font: inherit; color: inherit; background: #21262d; border: 1px solid #30363d; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+  button:hover:not(:disabled) { background: #30363d; }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  button.on { background: #1f6feb; border-color: #388bfd; }
+  #hud { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; margin-bottom: 8px; }
+  .stat { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 6px 10px; }
+  .stat small { display: block; color: #8b949e; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+  .stat b { font-size: 16px; font-variant-numeric: tabular-nums; }
+  .up { color: #3fb950; } .down { color: #f85149; } .flat { color: #8b949e; }
+  #box { position: relative; border: 2px solid #30363d; border-radius: 10px; overflow: hidden; background: #1a1f27; }
+  canvas { display: block; width: 100%; cursor: pointer; }
+  #overlay { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(13,17,23,.78); text-align: center; }
+  #overlay .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 20px 28px; }
+  #overlay h2 { margin: 0 0 6px; font-size: 26px; }
+  #overlay p { margin: 4px 0; }
+  #prompt { margin: 10px 0 6px; font-weight: 600; min-height: 20px; }
+  #flags { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; }
+  #flags button { padding: 8px 2px; text-align: center; }
+  #flags button b { display: block; font-size: 15px; }
+  #flags button span { display: block; font-size: 10px; color: #8b949e; }
+  #flags button.sel { background: #7a5b00; border-color: #ffcc33; box-shadow: 0 0 0 2px rgba(255,204,51,.35); }
+  #flags button.sel span { color: #ffe9a6; }
+  #log { margin-top: 10px; background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 8px 10px; height: 130px; overflow: auto; font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+  #log div { white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>&#127937; Racing Game</h1>
+    <span class="badge" id="feedBadge">SPY &middot; DUMMY DATA</span>
+    <span class="spacer"></span>
+    <div class="seg" id="speeds"><span>Speed</span></div>
+    <button id="newRace">New race</button>
+  </header>
+
+  <div id="hud">
+    <div class="stat"><small>SPY</small><b id="hPrice">-</b></div>
+    <div class="stat"><small>From start</small><b id="hChg">-</b></div>
+    <div class="stat"><small>1-min bar</small><b id="hBar">-</b></div>
+    <div class="stat"><small>Minute</small><b id="hMin">-</b></div>
+    <div class="stat"><small>Your flag</small><b id="hFlag">-</b></div>
+    <div class="stat"><small>Position</small><b id="hPos">-</b></div>
+    <div class="stat"><small>P&amp;L</small><b id="hPnl">-</b></div>
+    <div class="stat"><small>Changes left</small><b id="hLeft">-</b></div>
+  </div>
+
+  <div id="box">
+    <canvas id="c"></canvas>
+    <div id="overlay"><div class="card" id="card"></div></div>
+  </div>
+
+  <div id="prompt"></div>
+  <div id="flags"></div>
+  <div id="log"></div>
+</div>
+
+<script>
+// ---------------------------------------------------------------- config
+const CFG = {
+  symbol: 'SPY',
+  sessionMinutes: 30,   // race length in 1-minute candles
+  tickSeconds: 5,       // a new quote every 5 seconds
+  flagStep: 0.50,       // dollars between neighbouring flags
+  maxChanges: 10,       // flag changes allowed per session
+  shares: 100,
+  startPrice: 600.00,   // dummy starting price
+  speeds: [1, 10, 60, 300],
+  defaultSpeed: 60
+};
+const LEVELS = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5];
+const TOTAL = CFG.sessionMinutes * 60;
+
+// ---------------------------------------------------------------- data feed
+// DummyFeed is a random walk. To go live, add a feed with the same next()
+// shape that reads Alpaca quotes through a server route (keys stay server-side).
+function gauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+class DummyFeed {
+  constructor(start) { this.price = start; this.drift = 0; this.n = 0; }
+  next() {
+    if (this.n++ % 36 === 0) this.drift = (Math.random() - 0.5) * 0.03;   // new trend every ~3 minutes
+    this.price = Math.max(1, this.price + this.drift + gauss() * 0.065);
+    return Math.round(this.price * 100) / 100;
+  }
+}
+
+// ---------------------------------------------------------------- state
+let S, speed = CFG.defaultSpeed;
+const $ = id => document.getElementById(id);
+const money = v => (v < 0 ? '-$' : '$') + Math.abs(v).toFixed(2);
+const signed = v => (v > 0 ? '+' : v < 0 ? '-' : '') + '$' + Math.abs(v).toFixed(2);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const levelOf = p => (p - S.start) / CFG.flagStep;
+const flagName = l => l > 0 ? '\u25B2' + l : l < 0 ? '\u25BC' + (-l) : '\u2501';
+const flagPrice = l => S.start + l * CFG.flagStep;
+
+function reset() {
+  S = {
+    feed: new DummyFeed(CFG.startPrice),
+    phase: 'pick',            // pick -> running -> finished
+    simTime: 0, nextTick: CFG.tickSeconds,
+    start: CFG.startPrice, price: CFG.startPrice,
+    candles: [], trail: [{ t: 0, p: CFG.startPrice }],
+    target: null, changesLeft: CFG.maxChanges,
+    pos: 0, entry: 0, realized: 0,
+    carLevel: 0, carAngle: 0, dir: 0
+  };
+  $('log').innerHTML = '';
+  $('overlay').style.display = 'none';
+  log('New race. Pick the flag where you think the car will finish.');
+  buildFlagButtons();
+}
+
+function log(msg) {
+  const m = Math.floor(S.simTime / 60), s = Math.floor(S.simTime % 60);
+  const d = document.createElement('div');
+  d.textContent = '[' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0') + '] ' + msg;
+  $('log').prepend(d);
+}
+
+// ---------------------------------------------------------------- game rules
+function trade(side, why) {          // side: 1 = buy/long, -1 = sell/short, 0 = stay flat
+  const want = side * CFG.shares;
+  const word = side > 0 ? 'BUY' : side < 0 ? 'SELL' : 'FLAT';
+  if (want === S.pos) { log(why + ' -> ' + word + ' signal, already ' + posWord() + ', holding'); return; }
+  if (S.pos !== 0) S.realized += S.pos * (S.price - S.entry);
+  S.pos = want; S.entry = S.price;
+  log(why + ' -> ' + word + (side ? ' ' + CFG.shares + ' ' + CFG.symbol + ' @ ' + money(S.price) : '') + ' (now ' + posWord() + ')');
+}
+const posWord = () => S.pos > 0 ? 'LONG' : S.pos < 0 ? 'SHORT' : 'FLAT';
+const pnl = () => S.realized + S.pos * (S.price - S.entry);
+
+function pick(level) {
+  if (S.phase === 'finished') return;
+  if (S.target === null) {                       // first pick starts the race
+    S.target = level; S.phase = 'running';
+    trade(Math.sign(level), 'Start flag ' + flagName(level));
+  } else {
+    if (level === S.target) return;
+    if (S.changesLeft <= 0) { log('No changes left this session.'); return; }
+    const side = level > S.target ? 1 : -1;      // lower flag than before = sell, higher = buy
+    S.changesLeft--;
+    const from = S.target; S.target = level;
+    trade(side, 'Flag ' + flagName(from) + ' -> ' + flagName(level));
+  }
+  refreshFlagButtons();
+}
+
+function tick() {
+  const t = S.nextTick;
+  const p = S.feed.next();
+  const ci = Math.min(CFG.sessionMinutes - 1, Math.floor((t - 1e-6) / 60));
+  let c = S.candles[ci];
+  if (!c) c = S.candles[ci] = { o: S.price, h: S.price, l: S.price, c: S.price };
+  c.h = Math.max(c.h, p); c.l = Math.min(c.l, p); c.c = p;
+  S.dir = Math.sign(p - c.o);                    // green bar = point up, red bar = point down
+  S.price = p;
+  S.trail.push({ t, p });
+  S.nextTick += CFG.tickSeconds;
+  if (t >= TOTAL) finish();
+}
+
+function finish() {
+  S.phase = 'finished'; S.simTime = TOTAL;
+  const final = clamp(Math.round(levelOf(S.price)), -5, 5);
+  if (S.pos !== 0) { S.realized += S.pos * (S.price - S.entry); S.pos = 0; }
+  const win = final === S.target, total = S.realized;
+  log('Finish at flag ' + flagName(final) + ' (' + money(S.price) + '). ' + (win ? 'You called it!' : 'You picked ' + flagName(S.target) + '.') + ' P&L ' + signed(total));
+  $('card').innerHTML =
+    '<h2>' + (win ? '&#127942; You called it!' : '&#127937; Race over') + '</h2>' +
+    '<p>Car finished at flag <b>' + flagName(final) + '</b> (' + money(S.price) + ')</p>' +
+    '<p>Your flag: <b>' + flagName(S.target) + '</b> &middot; changes used: ' + (CFG.maxChanges - S.changesLeft) + '/' + CFG.maxChanges + '</p>' +
+    '<p>P&amp;L: <b class="' + (total > 0 ? 'up' : total < 0 ? 'down' : 'flat') + '">' + signed(total) + '</b></p>' +
+    '<p style="margin-top:12px"><button id="again" class="on">Race again</button></p>';
+  $('overlay').style.display = 'flex';
+  $('again').onclick = reset;
+  refreshFlagButtons();
+}
+
+// ---------------------------------------------------------------- controls
+function buildFlagButtons() {
+  const wrap = $('flags'); wrap.innerHTML = '';
+  LEVELS.forEach(l => {
+    const b = document.createElement('button');
+    b.dataset.level = l;
+    b.innerHTML = '<b class="' + (l > 0 ? 'up' : l < 0 ? 'down' : 'flat') + '">' + flagName(l) + '</b><span>' + flagPrice(l).toFixed(2) + '</span>';
+    b.onclick = () => pick(l);
+    wrap.appendChild(b);
+  });
+  refreshFlagButtons();
+}
+function refreshFlagButtons() {
+  document.querySelectorAll('#flags button').forEach(b => {
+    const l = +b.dataset.level;
+    b.classList.toggle('sel', l === S.target);
+    b.disabled = S.phase === 'finished' || (S.target !== null && l !== S.target && S.changesLeft <= 0);
+  });
+}
+CFG.speeds.forEach(x => {
+  const b = document.createElement('button');
+  b.textContent = x + 'x'; b.dataset.x = x;
+  b.onclick = () => { speed = x; document.querySelectorAll('#speeds button').forEach(o => o.classList.toggle('on', +o.dataset.x === speed)); };
+  if (x === speed) b.classList.add('on');
+  $('speeds').appendChild(b);
+});
+$('newRace').onclick = reset;
+
+// ---------------------------------------------------------------- drawing
+const cv = $('c'), ctx = cv.getContext('2d');
+let W = 0, H = 0, G = {};
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  W = cv.clientWidth; H = Math.max(340, Math.round(W * 0.5));
+  cv.style.height = H + 'px'; cv.width = W * dpr; cv.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const padY = 30;
+  G = { x0: 64, x1: W - 92, mid: H / 2, step: (H - 2 * padY) / 10 };
+}
+window.addEventListener('resize', resize);
+const yL = l => G.mid - l * G.step;
+const yP = p => yL(clamp(levelOf(p), -5.4, 5.4));
+const xT = t => G.x0 + (G.x1 - G.x0) * clamp(t / TOTAL, 0, 1);
+
+function squiggle(l) {
+  ctx.beginPath();
+  for (let i = 0; i <= 90; i++) {
+    const t = i / 90, e = t * t * (3 - 2 * t);
+    const wob = l === 0 ? 0 : Math.sin(t * Math.PI * 8 + l * 1.3) * G.step * 0.22 * Math.sin(Math.PI * t);
+    const x = G.x0 + (G.x1 - G.x0) * t, y = G.mid + (yL(l) - G.mid) * e + wob;
+    i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+  }
+  ctx.stroke();
+}
+
+function drawFlag(l) {
+  const x = G.x1, y = yL(l), sel = l === S.target, s = 5;
+  ctx.strokeStyle = sel ? '#ffcc33' : '#c9d1d9'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x, y + 9); ctx.lineTo(x, y - 12); ctx.stroke();
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
+    ctx.fillStyle = (r + c) % 2 ? '#0d1117' : '#ffffff';
+    ctx.fillRect(x + 1 + c * s, y - 12 + r * s, s, s);
+  }
+  if (sel) { ctx.strokeStyle = '#ffcc33'; ctx.strokeRect(x - 3, y - 15, 4 * s + 8, 3 * s + 6); }
+  ctx.fillStyle = sel ? '#ffcc33' : l > 0 ? '#3fb950' : l < 0 ? '#f85149' : '#8b949e';
+  ctx.font = (sel ? 'bold ' : '') + '11px system-ui, sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.fillText(flagName(l) + '  ' + flagPrice(l).toFixed(2), x + 28, y - 4);
+}
+
+function drawCar(x, y, a) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(0, 3, 22, 11, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#111';                                   // wheels
+  [[-13, -11], [9, -11], [-13, 7], [9, 7]].forEach(w => ctx.fillRect(w[0], w[1], 9, 4));
+  ctx.fillStyle = '#e63946';                                // body
+  ctx.beginPath(); ctx.roundRect(-20, -8, 40, 16, 6); ctx.fill();
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(-20, -1.5, 40, 3); // stripe
+  ctx.fillStyle = '#1d3557';                                // cockpit
+  ctx.beginPath(); ctx.roundRect(-4, -6, 11, 12, 3); ctx.fill();
+  ctx.fillStyle = '#9d0208'; ctx.fillRect(-23, -9, 4, 18);  // spoiler
+  ctx.fillStyle = '#ffd60a'; ctx.fillRect(18, -6, 2, 3); ctx.fillRect(18, 3, 2, 3); // headlights
+  ctx.restore();
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#1a1f27'; ctx.fillRect(0, 0, W, H);
+
+  // faint 1-minute candles behind the track
+  const slot = (G.x1 - G.x0) / CFG.sessionMinutes;
+  S.candles.forEach((c, i) => {
+    if (!c) return;
+    const up = c.c >= c.o, cx = G.x0 + slot * (i + 0.5);
+    ctx.strokeStyle = ctx.fillStyle = up ? 'rgba(63,185,80,.30)' : 'rgba(248,81,73,.30)';
+    ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx, yP(c.h)); ctx.lineTo(cx, yP(c.l)); ctx.stroke();
+    const a = yP(c.o), b = yP(c.c);
+    ctx.fillRect(cx - slot * 0.32, Math.min(a, b), slot * 0.64, Math.max(2, Math.abs(a - b)));
+  });
+
+  // the 11 lanes: 5 up, 5 down, one flat
+  LEVELS.forEach(l => {
+    const sel = l === S.target;
+    ctx.lineWidth = sel ? 3 : 1.5;
+    ctx.strokeStyle = sel ? '#ffcc33' : l > 0 ? 'rgba(63,185,80,.45)' : l < 0 ? 'rgba(248,81,73,.45)' : 'rgba(201,209,217,.45)';
+    ctx.setLineDash(sel ? [] : [7, 6]); squiggle(l);
+  });
+  ctx.setLineDash([]);
+  LEVELS.forEach(drawFlag);
+
+  // start line
+  ctx.strokeStyle = '#8b949e'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(G.x0, G.mid - 16); ctx.lineTo(G.x0, G.mid + 16); ctx.stroke();
+
+  // the car's actual path so far
+  const carX = xT(S.simTime), carY = yL(clamp(S.carLevel, -5.4, 5.4));
+  ctx.strokeStyle = '#58a6ff'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  S.trail.forEach((pt, i) => { if (i === S.trail.length - 1 && i > 0) return; const x = xT(pt.t), y = yP(pt.p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+  ctx.lineTo(carX, carY); ctx.stroke();
+
+  drawCar(carX, carY, S.carAngle);
+
+  if (S.phase === 'pick') {
+    ctx.fillStyle = 'rgba(13,17,23,.6)'; ctx.fillRect(W / 2 - 210, 12, 420, 34);
+    ctx.fillStyle = '#ffcc33'; ctx.font = 'bold 15px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('Pick your finish flag to start the race', W / 2, 29);
+  }
+}
+
+function hud() {
+  const chg = S.price - S.start, p = pnl();
+  const cls = v => v > 0 ? 'up' : v < 0 ? 'down' : 'flat';
+  $('hPrice').textContent = money(S.price);
+  $('hChg').textContent = signed(chg); $('hChg').className = cls(chg);
+  $('hBar').textContent = S.dir > 0 ? '\u25B2 GREEN' : S.dir < 0 ? '\u25BC RED' : '\u2501 FLAT'; $('hBar').className = cls(S.dir);
+  $('hMin').textContent = Math.min(CFG.sessionMinutes, Math.floor(S.simTime / 60) + 1) + ' / ' + CFG.sessionMinutes;
+  $('hFlag').textContent = S.target === null ? 'none' : flagName(S.target) + ' ' + flagPrice(S.target).toFixed(2);
+  $('hPos').textContent = S.pos ? posWord() + ' ' + CFG.shares : 'FLAT'; $('hPos').className = cls(S.pos);
+  $('hPnl').textContent = signed(p); $('hPnl').className = cls(p);
+  $('hLeft').textContent = S.changesLeft + ' / ' + CFG.maxChanges;
+  $('prompt').textContent =
+    S.phase === 'pick' ? 'Choose the flag where the car will finish:' :
+    S.phase === 'finished' ? 'Race finished.' :
+    S.changesLeft > 0 ? 'Change your mind? Pick another flag: a lower flag sells, a higher flag buys. ' + S.changesLeft + ' changes left.' :
+    'No changes left. Riding it to the finish.';
+}
+
+// ---------------------------------------------------------------- main loop
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.25, (now - last) / 1000); last = now;
+  if (S.phase === 'running') {
+    S.simTime += dt * speed;
+    while (S.phase === 'running' && S.simTime >= S.nextTick) tick();
+  }
+  const tau = Math.min(0.4, CFG.tickSeconds / speed / 3);
+  const k = 1 - Math.exp(-dt / tau);
+  S.carLevel += (levelOf(S.price) - S.carLevel) * k;
+  S.carAngle += (-S.dir * Math.PI / 4 - S.carAngle) * (1 - Math.exp(-dt / Math.max(0.03, tau)));
+  draw(); hud();
+  requestAnimationFrame(frame);
+}
+
+// click a flag directly on the track
+cv.addEventListener('click', e => {
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  if (x < G.x1 - 12) return;
+  pick(clamp(Math.round((G.mid - y) / G.step), -5, 5));
+});
+
+reset(); resize(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
